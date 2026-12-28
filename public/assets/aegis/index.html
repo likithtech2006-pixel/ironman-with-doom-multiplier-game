@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Iron Man | AEGIS by Mnilax</title>
-<meta name="description" content="Play AEGIS by Mnilax in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
+<title>Iron Man</title>
+<meta name="description" content="Play Iron Man in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
 <link rel="canonical" href="https://ironman-play.vercel.app/">
-<meta property="og:title" content="Iron Man | AEGIS by Mnilax">
-<meta property="og:description" content="Play AEGIS by Mnilax in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
+<meta property="og:title" content="Iron Man">
+<meta property="og:description" content="Play Iron Man in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
 <meta property="og:url" content="https://ironman-play.vercel.app/">
+<script type="module" src="/assets/game-analytics.js"></script>
 <style>body{margin:0;background:#03070d}iframe{position:fixed;inset:0;border:0;width:100%;height:100%}</style></head>
-<body><iframe title="AEGIS flight simulator" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
+<body><iframe title="Iron Man flight simulator" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
 <script src="../meet.js"></script>
 <script>
 const frame=document.querySelector('iframe');
@@ -25,16 +26,8 @@ frame.onload=()=>{
    if(window===parent)location.assign('https://pvsl-3d-portfolio.vercel.app/#game');
    else parent.postMessage('exit-meridian',location.origin);
  };
- const css=doc.createElement('style');
- css.textContent=`
- #menu .portfolio-links{display:flex;align-items:center;gap:18px;pointer-events:auto;margin:0 auto 0 2vw}
- #menu .portfolio-links :is(button,a){display:block;white-space:nowrap;color:#dbe9f5;background:none;border:0;font:600 12px system-ui,sans-serif;letter-spacing:.03em;text-decoration:none;padding:8px 2px;cursor:pointer}
- #menu .portfolio-links :is(button,a):is(:hover,:focus-visible){color:var(--gold);text-decoration:underline}
- #menu .portfolio-links #meet{color:var(--gold)}
- @media(max-width:1100px){#menu .portfolio-links{gap:9px}#menu .portfolio-links :is(button,a){font-size:11px}}
- @media(max-width:940px){#menu header .brand{display:none}#menu .portfolio-links{margin-left:0;gap:10px}}
- @media(max-width:750px){#menu .portfolio-links{position:absolute;left:0;top:100%;gap:4px;flex-wrap:wrap}#menu .portfolio-links :is(button,a){font-size:11px;background:#04101ccb;padding:5px}}
- `;
+ const css=doc.createElement('link');
+ css.rel='stylesheet';css.href='./forge.css';
  doc.head.append(css);header.querySelector('.brand').after(nav);
  frame.contentWindow.focus();
 };

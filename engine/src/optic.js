@@ -27,8 +27,8 @@ export function optics(renderer){
    col+=(texture2D(src,v+stepSize*5.25).rgb+texture2D(src,v-stepSize*5.25).rgb)*.039;
    gl_FragColor=vec4(col,1.);}`})
  const air=stratus(main.depthTexture)
- const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{contactOn:{value:true},bloomOn:{value:true},cloudsOn:{value:true},cloudTime:{value:0},sunDir:{value:new T.Vector3()},rays:{value:new T.Matrix4()},origin:{value:new T.Vector3()},hazeColor:{value:new T.Color()},atmos:{value:new T.Vector3()},adapt:{value:0},mist:{value:air.target.texture},weather:{value:0},src:{value:main.texture},lights:{value:glow.texture},depth:{value:main.depthTexture},pixel:{value:texel},speedLines:{value:0}},vertexShader:vert,
- fragmentShader:`varying vec2 v;uniform sampler2D src,depth,lights,mist;uniform float weather,adapt,speedLines;uniform bool contactOn,bloomOn,cloudsOn;uniform vec2 pixel;
+ const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{doomShade:{value:0},beamShade:{value:0},contactOn:{value:true},bloomOn:{value:true},cloudsOn:{value:true},cloudTime:{value:0},sunDir:{value:new T.Vector3()},rays:{value:new T.Matrix4()},origin:{value:new T.Vector3()},hazeColor:{value:new T.Color()},atmos:{value:new T.Vector3()},adapt:{value:0},mist:{value:air.target.texture},weather:{value:0},src:{value:main.texture},lights:{value:glow.texture},depth:{value:main.depthTexture},pixel:{value:texel},speedLines:{value:0}},vertexShader:vert,
+ fragmentShader:`varying vec2 v;uniform sampler2D src,depth,lights,mist;uniform float weather,adapt,speedLines,doomShade,beamShade;uniform bool contactOn,bloomOn,cloudsOn;uniform vec2 pixel;
  uniform mat4 rays;uniform vec3 origin,atmos,hazeColor,sunDir;uniform float cloudTime;
  float zAt(vec2 uv){float z=texture2D(depth,uv).r;return .07/(1.-.99998333*z);}
  float occ(float z,float s,float range){float h=(z-s)/range;return smoothstep(.015,.14,h)*(1.-smoothstep(.32,1.,h));}
@@ -96,6 +96,15 @@ export function optics(renderer){
      c+=shade*vec3(.002,.003,.004);
    }
 
+   // Cool the skyline and cut exposure, leaving the pilot, warning
+   // lights and high-energy spell cores readable against the buildings.
+   if(doomShade>0.){
+     float distanceFade=smoothstep(4.,20.,z);
+     float keep=smoothstep(1.2,4.,max(c.r,max(c.g,c.b)));
+     vec3 night=mix(vec3(.71,.87,.92),vec3(.125,.22,.37),distanceFade);
+     vec3 tinted=c*night+vec3(.001,.005,.011)*distanceFade;
+     c=mix(c,tinted*(1.-beamShade),doomShade*(1.-keep));
+   }
    gl_FragColor=vec4(max(c,.0),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -140,6 +149,8 @@ export function optics(renderer){
   const info={...renderer.info.render}
   lens.uniforms.adapt.value=scene.userData.sunAdapt||0
   lens.uniforms.weather.value=weather
+  lens.uniforms.doomShade.value=scene.userData.doomShade||0
+  lens.uniforms.beamShade.value=scene.userData.beamShade||0
   if(weather>=0){
     const climate=scene.userData.climate
     air.setup(camera,time,weather,w,h,climate,clouds)

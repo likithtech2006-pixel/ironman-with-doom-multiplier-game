@@ -14,7 +14,7 @@ const pad=n=>String(n).padStart(2,'0')
 // A single rigid-weight skinned draw for each opponent. Primitive profiles
 // describe the *rest* pose, in metres relative to the owning joint. All
 // opponents face +Z in local space. The visor and palms use HDR vertex colours.
-function fighter(role,index){
+export function fighter(role,index){
  const elite=role!=='raider', jet=role==='wing', leader=role==='warden'
  const scale=leader?1.27:elite?1.14:.975+.025*(index%3)
  const jacket=elite?(jet?0x355170:0x302d37):[0xc22a19,0xc16414,0x522179,0x942840][index%4]
@@ -253,7 +253,7 @@ function braceLeg(hips,leg,z,x,lift,blend){
 
 // Pose phases are driven by attack clocks and distance travelled, never by
 // display frame count. A planted lead leg precedes the contact phase.
-function animate(e,t,dt){
+export function animate(e,t,dt){
  const {root,body,hips,chest,head,arms,legs,scale,jet}=e.rig
  const {state,age,seed}=e
  const wave=sin(t*3.1+seed), gait=e.gait

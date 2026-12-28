@@ -397,7 +397,7 @@ export function hangar(world,hero,suits){
     camera.fov=34
     camera.position.set(0,lerp(1.13+.534*zoom,yEye,overview),lerp(z,zEye,overview))
     camera.rotation.set(-lerp(.002,depression,overview),0,0,'YXZ')
-    const cx=mobile?0:-.12*(1-overview)
+    const cx=mobile?0:-.167*(1-overview)
     const cy=lerp(mobile?.185:.045-.097*zoom,shift,overview)
     camera.setViewOffset(w,h,cx*w,cy*h,w,h)
     camera.updateProjectionMatrix();camera.updateMatrixWorld()

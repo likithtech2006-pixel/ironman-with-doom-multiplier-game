@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AEGIS</title><style>/*STYLE*/</style></head>
+<title>Iron Man</title><style>/*STYLE*/</style></head>
 <body data-mode="boot">
 <canvas id="game"></canvas>
 <output id="meter19" hidden aria-live="off"></output>
@@ -32,7 +32,7 @@
 <div id="vignette"></div><div id="flash"></div>
 <main id="menu">
  <header>
-  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>AEGIS</span></div>
+  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>Iron Man</span></div>
   <div class="tools">
    <button id="settingsOpen" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
    <button id="pauseSettings" class="paused" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
@@ -49,7 +49,7 @@
   </div>
  </header>
  <section class="intro">
-  <h1 aria-label="AEGIS"><!--WORDMARK--></h1>
+  <h1 aria-label="Iron Man"><!--WORDMARK--></h1>
   <dl class="stats">
    <div><dt>Top speed</dt><dd><b id="boostStat"></b> km/h</dd></div>
    <div><dt>Impact</dt><dd><b id="forceStat"></b> ×</dd></div>
@@ -92,7 +92,75 @@
  </div>
 </main>
 <div id="ride" hidden><span id="rideChoice" hidden><kbd>Y</kbd> Next ride</span><kbd>Enter</kbd><span></span></div>
+<div id="flightOptions">
+<button type="button" id="doomToggle" aria-pressed="false" title="Convert to Doom (Ctrl+D or 0)" aria-keyshortcuts="Control+D 0">Convert to Doom</button>
+<button id="multiplayer" type="button" aria-haspopup="dialog" aria-controls="flightRoom">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m0-17a4 4 0 0 1 0 8m2 2q4 1 4 6"/></svg>Multiplayer
+</button>
+<button type="button" id="rankButton" aria-label="Global leaderboard" title="Global leaderboard" aria-haspopup="dialog">
+ <svg viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>
+</button>
+</div>
+<button type="button" id="leaveRoom" hidden>Leave room</button>
+<dialog id="flightRoom" aria-labelledby="flightRoomTitle">
+ <small>Invasion with Doom &nbsp; / &nbsp; 1–4 pilots</small>
+ <h2 id="flightRoomTitle">Multiplayer</h2>
+ <fieldset id="roomEntry">
+  <div id="roomStart">
+   <button type="button" class="flightPrimary" id="createFlight">Create private room</button>
+   <button type="button" id="joinFlight">Join with code</button>
+   <button type="button" id="seeRanks">Global leaderboard</button>
+  </div>
+  <div id="roomChoice" hidden>
+    <p>Fight the invasion, take down Doctor Doom and survive endless waves for points.</p>
+    <button type="button" class="flightPrimary" id="soloFlight">Single player</button>
+    <button type="button" id="groupFlight">Multiplayer</button>
+  </div>
+  <div id="roomDetails" hidden>
+   <label for="pilotName">Your pilot name</label>
+   <input id="pilotName" maxlength="18" autocomplete="off" placeholder="Pilot name">
+   <div id="teamField"><label for="teamName">Group name</label><input id="teamName" maxlength="18" autocomplete="off" placeholder="Group name"></div>
+   <div id="codeField"><label for="flightCode">Room code</label><input id="flightCode" placeholder="ABC234" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+   <p>Pilots connect directly. If your host submits the score, your pilot name and points will be public.</p>
+   <button type="button" class="flightPrimary" id="enterFlight">Create room</button>
+  </div>
+  <button type="button" class="flightBack" id="roomCancel">Back</button>
+ </fieldset>
+ <div id="roomLobby" hidden>
+  <p id="roomMode"></p>
+  <div class="flightPair"><strong id="yourCode"></strong><button id="copyCode" type="button">Copy code</button></div>
+  <label>Pilots <span id="pilotCount"></span></label>
+  <ul id="pilotList"></ul>
+  <button class="flightPrimary" id="roomLaunch" type="button">Start flight</button>
+  <button type="button" class="flightBack" id="quitLobby">Leave room</button>
+ </div>
+ <div id="roomNotice" role="status"></div>
+</dialog>
+<dialog id="flightRanks" aria-labelledby="rankTitle">
+ <header><div><small>Invasion with Doom &nbsp; / &nbsp; Top 500</small>
+ <h2 id="rankTitle">Global leaderboard</h2></div><button type="button" id="closeRanks" aria-label="Close leaderboard">✕</button></header>
+ <section id="runResult" hidden>
+   <h3 id="runTitle"></h3><div id="runRoster"></div>
+   <form id="rankForm" hidden>
+    <label id="pilotField">Pilot name<input id="rankName" maxlength="18" autocomplete="off" placeholder="Your name"></label>
+    <label>Country<input id="rankCountry" list="rankCountries" autocomplete="off" placeholder="Search country" required></label>
+    <datalist id="rankCountries"></datalist>
+    <button type="submit" id="rankSubmit">Submit score</button>
+   </form>
+   <div id="runNotice" role="status"></div>
+ </section>
+ <div id="rankTabs" role="group" aria-label="Score category">
+  <button type="button" id="soloRanks">Single player</button><button type="button" id="groupRanks">Groups</button>
+  <button type="button" id="reloadRanks" aria-label="Refresh scores">↻</button>
+ </div>
+ <div class="rankRow rankHead"><span>Rank</span><span id="rankWho">Pilot</span><span>Country</span><span>Points</span></div>
+ <div id="rankList" tabindex="0"></div><div id="rankMessage" role="status"></div>
+</dialog>
 <div id="hud">
+ <div id="patrolStage" hidden><b id="stageLabel"></b><div id="bossLife" hidden><i></i></div><span id="stageInfo"></span><strong id="patrolPoints"></strong></div>
+ <div id="roomStatus" hidden></div>
+ <div id="wingLabels"></div>
+ <div id="doomPowers" hidden><span><b>LMB</b> Arc</span><span><b>RMB</b> Cinder storm</span><span><b id="doomWard">K</b> Ward · 5s</span><span><b id="doomNova">E</b> Hex nova</span><span><b id="doomStep">V</b> Blink</span><span><b id="doomFall">Q</b> Doomfall</span><span><b>Shift + W</b> Rush</span></div>
  <div class="suitinfo"><svg aria-hidden="true"><use href="#i-wing"/></svg><span id="suitHud"></span><small id="stance"></small></div>
  <div id="race"></div><div id="marker"></div>
  <div id="reticle"><i></i></div>
@@ -109,7 +177,7 @@
    <div id="swarmSkill" aria-label="Shoulder salvo"><svg aria-hidden="true"><use href="#i-swarm"/></svg><span>2</span></div>
    <div id="burnSkill" aria-label="Fire jets"><svg aria-hidden="true"><use href="#i-fire"/></svg><span>3</span></div>
    <div id="sweepSkill" aria-label="Solar sweep"><svg aria-hidden="true"><use href="#i-sweep"/></svg><span>4</span></div>
-   <div id="fieldSkill" aria-label="Aegis field"><svg aria-hidden="true"><use href="#i-field"/></svg><span>5</span></div>
+   <div id="fieldSkill" aria-label="Shield field"><svg aria-hidden="true"><use href="#i-field"/></svg><span>5</span></div>
    <div id="tetherSkill" aria-label="Flux tether"><svg aria-hidden="true"><use href="#i-tether"/></svg><span>6</span></div>
    <div id="burst" aria-label="Shock wave"><svg aria-hidden="true"><use href="#i-shock"/></svg><span>Q</span></div>
    <div id="rift" aria-label="Fracture"><svg aria-hidden="true"><use href="#i-fracture"/></svg><span>X</span></div>
@@ -123,7 +191,7 @@
  <div id="status" role="status"></div>
 </div>
 <section id="ko" role="dialog" aria-modal="true" aria-labelledby="koTitle">
- <div><h2 id="koTitle">Armor offline</h2><p>Press <kbd>R</kbd> to restart the encounter.</p>
+ <div><h2 id="koTitle">Armor offline</h2><p>Press <kbd>R</kbd> to return to the fight.</p>
  <div class="actions"><button id="retry"><span>Retry patrol</span><svg aria-hidden="true"><use href="#i-restore"/></svg><svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
  </div>
 </section>

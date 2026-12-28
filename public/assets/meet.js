@@ -23,7 +23,7 @@ function mountMeet(trigger, accent) {
     <a href="https://pvsl-3d-portfolio.vercel.app/">My portfolio</a>
     <a href="https://pvsl-3d-portfolio.vercel.app/#game">My games · Folio Circuit</a>
     <a href="https://spiderverse-play.vercel.app/">Spiderverse · Iron Spider</a>
-    <a href="https://ironman-play.vercel.app/">Iron Man · AEGIS</a>
+    <a href="https://ironman-play.vercel.app/">Iron Man</a>
     <a href="https://github.com/likithtech2006-pixel">GitHub</a>
   `;
   for (const link of card.querySelectorAll('a')) {

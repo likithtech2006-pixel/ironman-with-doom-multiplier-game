@@ -1,0 +1,143 @@
+@font-face{font-family:Poster;src:url(../fonts/anton.woff2)}
+@font-face{font-family:Menu;src:url(../fonts/mona-sans.woff2)}
+:root{--gold:#ffbd53;--steel:#b8cada;--forge:#080f19;--edge:clamp(31px,3.1vw,58px)}
+#menu{--pad:5vw;--nav:min(32vw,58vh);background:linear-gradient(90deg,#080e17 8%,#080e17f9 27%,#080e17b0 40%,transparent 60%),linear-gradient(0deg,#050b13ed,transparent 22%)}
+#menu:before,#menu header .brand{display:none}
+#menu header{inset:2% var(--pad) auto var(--pad);height:9%;border-bottom:1px solid #cadfff33}
+#menu .portfolio-links{display:flex;align-items:center;gap:clamp(10px,2.9vw,64px);pointer-events:auto;margin-right:auto}
+#menu .portfolio-links :is(button,a),#menu .foot button,#menu #gallery .button-label{background:none;box-shadow:none;border:0;color:var(--steel);text-decoration:none;white-space:nowrap;font:800 clamp(10px,.96vw,19px) Menu,sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;padding:6px 0}
+#menu .portfolio-links button:first-child{padding-right:2vw;border-right:1px solid #ffffff3d;color:white}
+#menu .portfolio-links :is(button,a):is(:hover,:focus-visible),#menu .foot button:hover{color:var(--gold)}
+body.overview #menu .portfolio-links{display:none}
+#menu .tools{gap:.5vw}
+#menu #stats{order:1}
+#menu #lightMode{order:2}
+#menu #weatherMode{order:3}
+#menu :is(#settingsOpen,#pauseSettings){order:4}
+#menu #sound{order:5}
+#menu [data-kind=buttons-expand-toggle]{order:6}
+#menu .tools button,#menu #full .button-surface{padding:0;width:var(--edge);height:var(--edge);box-shadow:none;border:0;background:none;color:white}
+#menu .tools button:hover{background:#ffffff17;border-radius:50%}
+#menu .tools button>span:not(.button-surface){display:none}
+#menu .tools svg{width:clamp(17px,1.45vw,26px);height:auto}
+body:not(.overview) #menu .intro{position:absolute;inset:16.5% auto auto 5%;width:var(--nav);height:auto;transform:none;z-index:2}
+#menu .intro h1,#menu .intro h2.paused{font:400 min(8.55vw,15.25vh)/1 Poster,Impact,sans-serif;color:#fafbff;filter:none;transform:skew(-7deg);letter-spacing:-.02em;margin:0 0 5.4vh;white-space:nowrap;width:auto}
+#menu .intro h1 svg{display:none}
+#menu h1:before{content:'IRON '}
+#menu h1:after{content:'MAN';color:var(--gold)}
+body.doom #menu h1:before{content:'DOOM';color:#79ffc1}
+body.doom #menu h1:after{content:''}
+body.doom #menu .stats{display:none!important}
+#menu .intro .actions{position:relative;inset:auto;transform:none;display:grid;gap:0;pointer-events:auto;width:100%}
+body.overview #menu .intro .actions{display:none}
+#menu .intro .actions:before{content:'Select mode';height:4.65vh;color:var(--steel);font:800 clamp(10px,1vw,20px) Menu,sans-serif;text-transform:uppercase;letter-spacing:.11em;background:linear-gradient(#bedcff40,#bedcff40) right .65em/67% 1px no-repeat}
+body[data-mode=pause] #menu .intro .actions:before{content:'Session'}
+#menu .intro .actions button{display:flex;flex-direction:row;gap:1.55vw;align-items:center;height:7.45vh;min-height:0;padding:0 6%;border-radius:0;box-shadow:none;border:none;border-bottom:1px solid #b5c9de26;background:transparent;color:#f7f9ff;transform:none}
+body:not([data-mode=pause]) #menu .actions .paused,body:not([data-mode=home]) #menu .actions #patrol,body:not([data-mode=home]) #menu .actions #invasion,body:not([data-mode=home]) #menu .actions #pier{display:none}
+#menu .intro .actions button:before,#menu .intro .actions button:after,#menu .intro .actions button small{display:none}
+#menu .intro .actions button span{font:800 clamp(13px,min(1.65vw,2.92vh),36px) Menu,sans-serif;letter-spacing:.025em;align-self:center;white-space:nowrap}
+#menu .intro .actions button i{order:-1;width:1.85vw;height:1.85vw;min-width:18px;min-height:18px;color:var(--steel);background:none;border:none;box-shadow:none}
+#menu .actions button i svg{width:100%;height:100%;display:block}
+#menu .actions button>svg{display:block;margin-left:auto;color:var(--steel)}
+#menu .intro .actions :is(#start,button:hover,button:focus-visible){color:#0b1321;background:linear-gradient(105deg,#ffe59b,#f8be58 66%,#ed9d3c);clip-path:polygon(3.6% 0,97% 0,93.4% 100%,95.4% 100%,99% 0,100% 0,96.4% 100%,0 100%);border:0;box-shadow:none}
+#menu .intro .actions :is(#start,button:hover,button:focus-visible) :is(i,svg){color:#0b1321}
+#menu .intro .actions button:focus-visible{background:#fff2bc}
+#menu #hangarSwitch{width:43%;margin:1.1vh 0 0;position:static;transform:none}
+#menu #hangarSwitch #gallery{height:5.3vh;width:100%;justify-content:flex-start}
+#menu #gallery .button-surface{background:none;border:0;box-shadow:none;padding:0 0 0 2vw;gap:1.2vw}
+#menu #gallery :is(.button-icon,.button-label){color:var(--gold);display:flex}
+#menu #gallery kbd,#menu #help kbd{display:none}
+#menu .foot{display:contents}
+#menu .foot #help,#menu .inspectTools{position:absolute;left:calc(5vw + var(--nav)*.49);top:79.5%;height:5.3vh;z-index:3;pointer-events:auto}
+#menu .foot #help{gap:.7vw;font-size:0}
+#menu .foot #help:before{content:'Controls';font:800 clamp(10px,.96vw,19px) Menu,sans-serif;letter-spacing:.08em}
+#menu .foot #help svg{order:-1;color:inherit}
+#menu .inspectTools{top:auto;left:auto;right:5vw;bottom:6%}
+#menu #zoom{width:auto}
+#menu #zoom span{display:inline}
+body[data-mode=home]:not(.overview) #menu .picker{left:66.7%;bottom:5%;gap:1.8vw;pointer-events:auto}
+body[data-mode=home] #menu .picker button{display:flex;border-radius:50%;background:#152337db;box-shadow:none}
+#menu #suitName{font:800 clamp(21px,2.5vw,54px) Menu,sans-serif;letter-spacing:.12em}
+#menu #suitLabel{color:var(--gold);font:800 clamp(11px,.92vw,22px) Menu,sans-serif;letter-spacing:.12em}
+#menu #spec,#menu #suitLabel:before,#menu #suitLabel:after{display:none}
+body.doom #menu #suitLabel{color:#79ffc1}
+#menu .picker>div{min-width:10vw}
+body[data-mode=home]:not(.overview) #flightOptions{display:flex;gap:1vw;position:fixed;left:5%;top:88%;z-index:6}
+body[data-mode=home] #flightOptions :is(#doomToggle,#multiplayer){position:static;transform:none;font:750 clamp(11px,1vw,20px) Menu,sans-serif;padding:.85em 1.12em;letter-spacing:0;text-transform:none;border-radius:6px;box-shadow:none}
+#flightOptions #multiplayer{color:#ffcc78;border-color:#ddad60;background:#211e18dc}
+#flightOptions #multiplayer:hover{background:#4d361c}
+body[data-mode=pause] #menu{background:linear-gradient(90deg,#080e17 10%,#080e17ed 33%,#080e1740);backdrop-filter:blur(5px)}
+body[data-mode=pause] #menu .intro h2.paused{color:var(--gold);font-size:min(7.15vw,12.5vh);margin-bottom:4vh;text-align:left}
+body[data-mode=pause] #menu .intro .actions button{height:8.25vh}
+body[data-mode=pause] #menu .foot #help{top:84%;left:5%}
+body[data-mode=pause] #doomToggle{top:auto;bottom:10%;left:auto;right:5%;transform:none}
+body.overview #menu .foot #help,body.inspecting #menu .foot #help{top:auto;bottom:2.3%;left:5vw}
+body.overview #equipArmor{position:absolute;right:5%;bottom:5%;z-index:4}
+body.inspecting #menu .intro h1{font-size:min(5vw,9vh);margin-bottom:2vh}
+body.inspecting #menu .intro .actions,body.inspecting #menu #hangarSwitch{display:none}
+body.inspecting #flightOptions{top:77%!important}
+#flightRoom,#guide .sheet,#settings32,#statistics{border-color:#ffbe564f;background:radial-gradient(ellipse at 100% 0%,#25364c,transparent 65%),#080e17}
+#flightRoom .flightPrimary{background:linear-gradient(110deg,#ffe499,#f4a43c);color:#0b1321;border:none}
+#flightRoom small,#flightRoom #roomNotice,#flightRoom #yourCode,#flightRoom #pilotCount,#pilotList span{color:var(--gold)}
+#flightRoom .flightModes{display:flex;gap:8px;margin-top:14px}
+#flightRoom .flightModes button{font-size:14px;padding:11px 4px}
+#flightRoom .flightModes [aria-pressed=true]{border-color:var(--gold);background:#392d1e;color:#ffdc96}
+#flightRoom #modeBrief{margin:10px 0 0;min-height:2.9em}
+#guide .sheet,#settings32,#statistics,#flightRoom{--ice:#ffca70;--amber:#ffbd53;border-radius:9px;border-top:2px solid var(--gold)}
+#helpTitle,#s-title,#statsTitle,#flightRoomTitle,#ko #koTitle{font-family:Poster,Impact,sans-serif;font-weight:400;text-transform:uppercase;transform:skew(-6deg);letter-spacing:.025em}
+#ko{background:linear-gradient(110deg,#090f1aee,#0e1827ce);backdrop-filter:blur(6px)}
+#ko .actions #retry,#guide #manualTabs [aria-selected=true],#settings32 .s-tabs [aria-selected=true],#statistics .logScope [aria-pressed=true],#flightRoom .flightPrimary{
+ border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:linear-gradient(105deg,#ffe397,#f4a93e);color:#0a1421;border:0;box-shadow:none
+}
+#flightRoom .flightPrimary{font-family:Menu,sans-serif;font-weight:800}
+#flightRoom input:focus{outline-color:var(--gold)}
+#pilotList li{display:flex;justify-content:space-between;gap:10px}
+#pilotList span{white-space:nowrap}
+#menu .intro .actions button{justify-content:flex-start}
+#menu #start>svg{display:none}
+#menu #start:after{display:block;content:'';position:static;z-index:0;margin-left:auto;transform:none;width:0;height:0;border:.44em solid transparent;border-left:.72em solid #0b1321;background:none}
+body:not(.overview) #menu .intro .actions{bottom:auto}
+body[data-mode=pause] #menu .intro .actions{width:100%}
+body[data-mode=pause].squadron #menu .actions :is(#course,#meridian,#pier,#invasion,#patrol){display:none}
+@media(max-width:980px){
+ #menu .portfolio-links{gap:12px}
+ #menu .portfolio-links a{display:none}
+ #menu .intro .actions:before{background-size:50% 1px}
+ #menu .foot #help svg{display:none}
+ #menu #zoom span{display:none}
+ #menu .intro h1{font-size:min(8.5vw,15vh)}
+}
+@media(max-height:530px){
+ #menu .intro .actions button{height:7vh}
+ body[data-mode=home] #flightOptions :is(#doomToggle,#multiplayer){padding:6px 9px}
+ #menu #gallery .button-icon,#doomToggle:after{display:none!important}
+ #menu .foot #help{top:78%}
+}
+@media(max-aspect-ratio:86/100){
+ #menu{--nav:88vw;background:linear-gradient(0deg,#080e17 28%,#080e179c 54%,transparent 70%)}
+ #menu header{top:0;height:8%}
+ #menu .tools{gap:0}
+ #menu .tools button,#menu #full{width:7vw}
+ #menu .portfolio-links{gap:6px}
+ #menu .portfolio-links button{font-size:10px}
+ body[data-mode=home]:not(.overview) #menu .intro{top:56%;width:88%;left:6%;pointer-events:none}
+ body[data-mode=home]:not(.overview) #menu .intro h1{position:fixed;top:10%;left:5%;font-size:9vw}
+ #menu .intro .actions:before{display:none}
+ #menu .intro .actions button{height:5.5vh}
+ #menu .intro .actions button span{font-size:min(4vw,2.18vh)}
+ body[data-mode=home] #menu #hangarSwitch{width:42%;margin-top:.4vh}
+ #menu #hangarSwitch #gallery{height:4.5vh}
+ body[data-mode=home]:not(.overview) #menu .picker{left:50%;bottom:44%;gap:5vw}
+ #menu .picker :is(#prev,#next){width:34px;height:34px}
+ #menu #suitName{font-size:17px}
+ #menu #suitLabel{font-size:10px}
+ #menu .foot #help{left:53%;top:84%;height:4vh}
+ #menu .inspectTools{top:48%;right:6%;bottom:auto}
+ body[data-mode=home]:not(.overview) #flightOptions{top:90%;width:90%;justify-content:center;gap:3vw}
+ body[data-mode=home] #flightOptions :is(#doomToggle,#multiplayer){padding:10px 12px}
+ #doomToggle:after{display:none}
+ body[data-mode=pause] #menu .intro h2.paused{font-size:13vw}
+ body[data-mode=pause] #menu .intro{width:89%}
+ body[data-mode=pause] #doomToggle{bottom:3%;right:4%}
+ #leaveRoom{bottom:13%}
+}

@@ -19,6 +19,11 @@ function button([action,label,icon=label,id='']){
 }
 const back=['@main','Back','x']
 const banks={
+ doom:[
+  ['ShiftLeft','Rush','Boost'],['KeyC','Lower'],['Space','Lift'],
+  ['KeyV','Blink','Dash'],['KeyQ','Fall','Dive'],['Laser','Bolts','lasers'],
+  ['KeyE','Nova','shock'],['KeyK','Ward','badge'],['Fire','Arc','pulse']
+ ],
  main:[
   ['ShiftLeft','Boost'],['KeyC','Lower'],['Space','Lift'],
   ['@moves','Moves','run'],['KeyJ','Strike'],['Laser','Beam','lasers'],
@@ -99,6 +104,7 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    }
  }
  function bank(name){
+   if(document.body.classList.contains('doom'))name='doom'
    meters.disconnect()
    for(const el of panel.querySelectorAll('[data-bank]'))el.hidden=el.dataset.bank!==name
    if(name==='skills'){

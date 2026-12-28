@@ -158,14 +158,14 @@ export function effects(scene,hero){
    const f=flashes[fl++%flashes.length]
    f.life=f.max=max;f.size=size;f.mesh.material.color.set(color);f.mesh.position.copy(p)
  }
- function shot(a,b,laser){
+ function shot(a,b,laser,tint){
   let s=lines[li++%lines.length]
   s.a.copy(a);s.b.copy(b);s.life=s.max=laser?.12:.119
   const u=s.mesh.material.uniforms
-  u.ink.value.set(signature??(laser?0xff532a:0x25d6ff))
+  u.ink.value.set(tint??signature??(laser?0xff532a:0x25d6ff))
   u.drive.value.set(2.2/wind,.7+.3*rate,.16)
   s.width=(laser?.234:.313)*diameter
-  flash(a,signature??(laser?0xff6222:0x44e7ff),laser?.5:.8,.075)
+  flash(a,tint??signature??(laser?0xff6222:0x44e7ff),laser?.5:.8,.075)
  }
  function shatter(p,d) {
    // Impact ribbons are outside the body silhouette. The flash expires

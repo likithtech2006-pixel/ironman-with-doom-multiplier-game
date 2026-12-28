@@ -1,4 +1,4 @@
-# Iron Man · AEGIS
+# Iron Man
 
 [Play now](https://ironman-play.vercel.app/) · [PV Sai Likith](https://pvsl-3d-portfolio.vercel.app/) · [All games](https://pvsl-3d-portfolio.vercel.app/#game)
 
@@ -12,6 +12,6 @@ To rebuild the bundled game and Motion Lab after editing engine/src, run `cd eng
 
 ## Credits
 
-Changes include the portfolio menu, standalone navigation and removal of the suit assembly controls.
+Changes include the Iron Man title, the portfolio menu, standalone navigation and removal of the suit assembly controls.
 
 [AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax), © 2026 Mnilax. [Attribution license](public/assets/aegis/LICENSE.txt) · [Game credits and additional licenses](https://ironman-play.vercel.app/assets/sky/credits.html)

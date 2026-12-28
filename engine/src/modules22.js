@@ -33,7 +33,7 @@ function barrier(scene){
     gl_FragColor=vec4(ink,life*a);
   }`
  }))
- mesh.name='Aegis field';mesh.visible=false;mesh.renderOrder=5;scene.add(mesh)
+ mesh.name='Shield field';mesh.visible=false;mesh.renderOrder=5;scene.add(mesh)
  return {mesh,uniforms}
 }
 function cable(scene){
@@ -80,7 +80,7 @@ export function equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx
  function shield(){
    if(fieldCD>0)return
    remaining=fieldTime;fieldCD=fieldRecharge;reserve=3;impact=1
-   sound.combat('field');notify('Aegis field   /   3 charges',1.05)
+   sound.combat('field');notify('Shield field   /   3 charges',1.05)
  }
  function intercept(from){
    if(remaining<=0||!reserve)return false

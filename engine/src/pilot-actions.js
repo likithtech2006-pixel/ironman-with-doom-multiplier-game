@@ -29,14 +29,14 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
  // than a wrist. Bend the aim only if no nearer world surface blocks the hand.
  function sight(cameraOrigin,forward,range){
    const h=aimTrace(cameraOrigin,forward,range)
-   if(!incidents.active||h?.enemy)return h
+   if((!incidents.active&&!externalFight?.())||h?.enemy||h?.squad)return h
    const goal=assist(eye(),forward,46,focused?.89:.974)
    if(!goal)return h
    const delta=goal.clone().sub(cameraOrigin),len=delta.length()
    const safe=aimTrace(cameraOrigin,delta.normalize(),len+.3,.06)
-   return safe?.enemy?safe:h
+   return safe?.enemy||safe?.squad?safe:h
  }
- function hit({point,dir,normal,radius,damage,type,enemy}){
+ function hit({point,dir,normal,radius,damage,type,enemy,squad}){
    const n=normal??up
    const scale=type==='sweep'?.34:type==='flame'?.43:type==='salvo'?1.01:type==='chest'?1.55:.96
    if(incidents.active){
@@ -44,7 +44,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
      else if(type!=='sweep')incidents.area(point,radius*1.17,damage*kit.damage,dir,type)
    }
    const sustained=type==='sweep'||type==='flame'||type==='chest'
-   if(!enemy&&breakAt(point,radius*kit.damage,dir,sustained))debris.hit(point,n,scale)
+   if(!enemy&&breakAt(point,radius*kit.damage,dir,sustained,'',{squad}))debris.hit(point,n,scale)
    fx.hit(point,n,enemy?Math.min(scale,.41):scale,sustained)
    if(type!=='flame'&&(type!=='sweep'||enemy))sound.impact(false,type)
    kick(sustained?.009:.071*scale,sustained?.008:.06*scale)
@@ -73,7 +73,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
    if(!(incidents.active||externalFight?.())||hp<=0||invuln>0||grace>0||action==='dodge'&&phase<.82||action==='backroll'&&phase>.071&&phase<.718)return 0
    if(interceptHit?.(dir)){invuln=.17;return 0}
    const front=!dir||dir.dot(heading)<.28
-   if(pressed('KeyK')&&front&&!carrying){
+   if(!kit?.doom&&pressed('KeyK')&&front&&!carrying){
      if(parry>0){
        change('parry');invuln=.53;sound.combat('parry')
        fx.wave(eye(),3.4);kick(.05,.15)
@@ -141,6 +141,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
    vel.lerp(dest,1-Math.exp(-dt*20))
  }
  function input(k,yaw,grounded=false){
+   if(kit?.doom)return false
     if(hp<=0)return
     if(k==='Tab'&&incidents.active){
        focused=!focused;notify(focused?'Target focus   /   On':'Target focus   /   Off',.88);return
@@ -186,6 +187,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
  }
  function free(){return ['idle','pulse','beam','block','launch'].includes(action)}
  function startAction(a){
+   if(kit?.doom)return false
     if(!hp||carrying||(!free()&&!['slam'].includes(a)))return false
     change(a);return true
  }
@@ -229,6 +231,10 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
     invuln-=dt;parry-=dt;chainLife-=dt;grace-=dt;bruised-=dt
     if(bruised<=0)hp=Math.min(100,hp+dt*5.2)
     if(chainLife<=0)chain=0
+    if(kit.doom){
+      if(action==='hurt'&&phase>=1)change('idle')
+      return
+    }
     if(kneeDrive&&connected&&phase>.614&&air&&rebound()){
       queued=false;chain=chainLife=0;change('somersault')
     }
@@ -354,7 +360,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
     if(!hp){indicators();return}
     if(combo.includes(action)&&!attackDelivered&&phase>=.48){punch();attackDelivered=true}
     carryFrame(dt,yaw)
-    effects.update(dt,{action,phase,camera,heading,kit,time:age})
+    if(!kit?.doom)effects.update(dt,{action,phase,camera,heading,kit,time:age})
     if(incidents.active){
        incidents.update(dt,pos,yaw,air)
        const n=incidents.stats().clears
@@ -372,7 +378,13 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
        if(item.lastElementChild.textContent!==digit)item.lastElementChild.textContent=digit
     }
  }
- return {incidents,aimTrace,sight,assist,hit,hurt,input,update,move,render,start,reset,clear,startAction,
+ function cancelPowers(next){
+   kit=next;effects.reset();drop()
+   focused=queued=false;target=focusPoint=null;chain=chainLife=parry=stance=0
+   if(hp>0)change('idle')
+ }
+ function restore(amount){if(hp>0&&kit?.doom)hp=Math.min(100,hp+amount)}
+ return {restore,cancelPowers,incidents,aimTrace,sight,assist,hit,hurt,input,update,move,render,start,reset,clear,startAction,
    get state(){return {action,phase,kneeDrive,stance,dodgeSide,airWind,airDrive,airReturn}},get dead(){return hp<=0},get label(){return names[action]},
    get canFire(){return hp>0&&['idle','pulse','beam','launch'].includes(action)},
    get rangedFire(){return action==='beam'||moveSkills.includes(action)},
