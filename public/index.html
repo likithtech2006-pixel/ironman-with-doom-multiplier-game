@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="en"><head><base href="/assets/aegis/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Iron Man</title>
-<meta name="description" content="Play Iron Man in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
+<title>Iron Man vs Doctor Doom Game | Solo and Multiplayer</title>
+<meta name="description" content="Play a free 3D Iron Man game in your browser. Fly as Iron Man or become Doctor Doom. Fight the invasion solo or team up with three friends in a private room.">
 <link rel="canonical" href="https://ironman-play.vercel.app/">
-<meta property="og:title" content="Iron Man">
-<meta property="og:description" content="Play Iron Man in your browser. Pick a suit, explore the city in Free Flight or defend it during an invasion.">
+<meta property="og:title" content="Iron Man vs Doctor Doom Game | Solo and Multiplayer">
+<meta property="og:description" content="Play a free 3D Iron Man game in your browser. Fly as Iron Man or become Doctor Doom. Fight the invasion solo or team up with three friends in a private room.">
 <meta property="og:url" content="https://ironman-play.vercel.app/">
+<meta name="google-site-verification" content="B680b2d6yu5eqOJj9qAX-CmBmY5VDGhLvJOhXMv0Dyw" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Iron Man vs Doctor Doom","url":"https://ironman-play.vercel.app/","description":"Play a free 3D Iron Man game in your browser. Fly as Iron Man or become Doctor Doom. Fight the invasion solo or team up with three friends in a private room.","inLanguage":"en","gamePlatform":"Web browser","isAccessibleForFree":true,"playMode":["https://schema.org/SinglePlayer","https://schema.org/MultiPlayer","https://schema.org/CoOp"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4}}</script>
 <script type="module" src="/assets/game-analytics.js"></script>
-<style>body{margin:0;background:#03070d}iframe{position:fixed;inset:0;border:0;width:100%;height:100%}</style></head>
-<body><iframe title="Iron Man flight simulator" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
+<style>
+body{margin:0;background:#03070d;color:#f5f9ff;font:16px/1.5 system-ui,sans-serif}
+#intro{position:fixed;inset:0;display:grid;place-content:center;padding:6vw;background:radial-gradient(ellipse at 70% 30%,#102641,transparent 70%)}
+#intro h1{font-size:clamp(26px,5vw,64px);line-height:1.05;margin:0;text-transform:uppercase;font-style:italic}
+#intro p{max-width:48ch;color:#bdd0e3}
+#intro strong{color:#ffc462;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%}
+</style></head>
+<body><main>
+<section id="intro">
+ <h1>Iron Man vs Doctor Doom</h1>
+ <p>Fly solo or start an Iron Man multiplayer game with up to three friends. Choose Multiplayer, create a private room and share your code to take on Doctor Doom together.</p>
+ <strong role="status">Loading the hangar…</strong>
+ <noscript><style>iframe,#intro strong{display:none}</style>Enable JavaScript to play in your browser.</noscript>
+</section>
+<iframe title="Iron Man vs Doctor Doom — solo and multiplayer game" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
+</main>
 <script src="../meet.js"></script>
 <script>
 const frame=document.querySelector('iframe');
@@ -16,6 +33,7 @@ frame.onload=()=>{
  const doc=frame.contentDocument;
  const header=doc.querySelector('#menu header');
  if(!header)return;
+ document.getElementById('intro')?.remove();
  const nav=doc.createElement('nav');
  nav.className='portfolio-links';
  nav.setAttribute('aria-label','Portfolio');
