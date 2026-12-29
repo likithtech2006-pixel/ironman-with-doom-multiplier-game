@@ -689,7 +689,7 @@ async function launch(){
        flying=!flying
        if(flying){landed=false;vel.y=Math.max(vel.y,10)}
      }
-     if(['KeyE','KeyV','KeyQ'].includes(k)&&actions.canFire&&!doom.guarding){
+     if(['KeyE','KeyV','KeyQ'].includes(k)&&actions.canFire){
        const x=touch.side||pad.side||(+pressed('KeyD')-pressed('KeyA'))
        const z=touch.forward||pad.forward||(+pressed('KeyW')-pressed('KeyS'))
        if(k==='KeyQ'&&!flying)notify('Lift off to cast Doomfall',1.2)
@@ -804,7 +804,7 @@ async function launch(){
    let burning=false,rolling=false
    if(doom.active){
      heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
-     flying=doom.drive.move(dt,vel,heading,lateral,side,forward,climb,pressed('ShiftLeft','ShiftRight'),flying,doom.guarding)
+     flying=doom.drive.move(dt,vel,heading,lateral,side,forward,climb,pressed('ShiftLeft','ShiftRight'),flying)
      turn=damp(turn,0,7,dt)
    }else{
    // The approach pad and the tunnel share a centerline. Arm on foot,
@@ -1342,7 +1342,8 @@ async function launch(){
    setText(by('stance'),(acro.name||aero.label||actions.label||(gear.latched?'Tether':null)||(glidePose>.45?'Skid':null)||(diving?'Diving':flying?(wingCarry?'Glide':boost>.36?'Boost':vel.length()>3?'Flight':'Hover'):(landed?'Ground':'Free fall'))).toUpperCase())
    if(doom.active){
      const d=doom.drive.state
-     setText(by('stance'),d.plunge?'DOOMFALL':d.blink?'BLINK':d.nova>.5?'HEX NOVA':doom.guarding?'WARD '+doom.shieldTime.toFixed(1)+'s':rmb?'CINDER STORM':lmb?'ARC':d.rush>.3?'RUSH':flying?'LEVITATION':'GROUND')
+     const move=d.plunge?'DOOMFALL':d.blink?'BLINK':d.nova>.5?'HEX NOVA':doom.weapon===2?'CINDER STORM':doom.weapon===1?'ARC':d.rush>.3?'RUSH':''
+     setText(by('stance'),move||(doom.guarding?'WARD '+doom.shieldTime.toFixed(1)+'s':flying?'LEVITATION':'GROUND'))
      for(const [id,key,cd] of [['doomWard','K',doom.guarding?doom.shieldTime:doom.recharge],['doomNova','E',d.cast],['doomStep','V',d.wait],['doomFall','Q',d.recover]]){
        const item=by(id)
        setText(item,cd>0?cd.toFixed(1):key);item.classList.toggle('cooling',cd>0)

@@ -53,12 +53,14 @@ export function ward(parent,localPilot=false){
  shell.visible=false;shell.renderOrder=4;parent.add(shell)
  const star=new T.Mesh(emblem,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false}))
  shell.add(star);star.renderOrder=5
- function draw(t,open){
+ function draw(t,open,aiming=0){
    shell.visible=open>.02
-   uniforms.clock.value=t;uniforms.strength.value=open
+   // Keep the pilot's sightline clear while firing. Radius and hit tests stay full size.
+   const strength=localPilot?open*(1-.5*aiming):open
+   uniforms.clock.value=t;uniforms.strength.value=strength
    uniforms.pulse.value=Math.max(0,1-(t-hitTime)*2.1)
    shell.scale.setScalar(.79+.21*open)
-   star.material.opacity=open*(localPilot?.38:.94);star.rotation.z=Math.sin(t*.75)*.09
+   star.material.opacity=strength*(localPilot?.38:.94);star.rotation.z=Math.sin(t*.75)*.09
  }
  let hitTime=-100
  return {shell,draw,hit(local){hitTime=uniforms.clock.value;uniforms.contact.value.copy(local).normalize()}}

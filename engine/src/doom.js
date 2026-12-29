@@ -208,7 +208,7 @@ export function doomForm({hero,scene,camera,pos,vel,actions,sound,change,notify,
    }
    held=!!guard
    guard=wardLeft>1e-6
-   const firing=active&&canFire&&!guard&&!drive.state.plunge&&drive.state.nova<.75
+   const firing=active&&canFire&&!drive.state.plunge&&drive.state.nova<.75
    if(primary&&firing&&!secondary)beamHold=.21
    if(!firing||secondary)beamHold=0
    const ray=firing&&beamHold>0&&queue<=0
@@ -247,5 +247,5 @@ export function doomForm({hero,scene,camera,pos,vel,actions,sound,change,notify,
    if(!active||!player.shield)return false
    return magic.block(hitPoint.copy(magic.shield.position).addScaledVector(dir??face,dir?-2.13:2.13))
  }
- return {get guarding(){return !!player.shield},get weapon(){return player.shield?0:player.beam?1:player.magic?2:0},get shieldTime(){return wardLeft},get recharge(){return recharge},companion,drive,ability,impact,clear,toggle,reset,update,block,silence,cast(){queue=.39},prepare,get beamPower(){return player.beamW||0},get active(){return active},get busy(){return waiting||progress!==goal}}
+ return {get guarding(){return !!player.shield},get weapon(){return player.beam?1:player.magic?2:0},get shieldTime(){return wardLeft},get recharge(){return recharge},companion,drive,ability,impact,clear,toggle,reset,update,block,silence,cast(){queue=.39},prepare,get beamPower(){return player.beamW||0},get active(){return active},get busy(){return waiting||progress!==goal}}
 }

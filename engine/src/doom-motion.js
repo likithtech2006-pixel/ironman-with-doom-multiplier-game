@@ -17,9 +17,9 @@ export function levitation(){
    if(key==='KeyE'&&!state.cast){state.cast=4.5;state.nova=1;return true}
    return false
  }
- function move(dt,vel,forward,right,x,z,climb,fast,air,guard){
+ function move(dt,vel,forward,right,x,z,climb,fast,air){
    for(const key of ['blink','wait','recover','cast','nova'])state[key]=Math.max(0,state[key]-dt)
-   const sprint=fast&&(abs(x)+abs(z)>.1)&&!guard&&!state.plunge
+   const sprint=fast&&(abs(x)+abs(z)>.1)&&!state.plunge
    state.rush=damp(state.rush,+sprint,sprint?5:9,dt)
    state.bank=damp(state.bank,-x*.31,7,dt)
    if(state.blink>0){vel.copy(dash).multiplyScalar(92);return true}
@@ -35,7 +35,7 @@ export function levitation(){
    wish.copy(forward);wish.y=0;wish.normalize().multiplyScalar(z).addScaledVector(right,x).clampLength(0,1)
    const rise=!air&&(climb>0||sprint)
    air=air||rise
-   wish.multiplyScalar(guard?9:air?26+51*state.rush:5.8)
+   wish.multiplyScalar(air?26+51*state.rush:5.8)
    if(air){
      // Keep level with the default over-shoulder camera pitch.
      const slope=Math.sign(forward.y)*Math.max(0,abs(forward.y)-.11)/.89
@@ -123,7 +123,9 @@ export function doomMotion(bones,root,hero,cut,space){
    turn(bones.Neck,.43*hips-.69*bow+face.y*.31,.04*sin(t*1.3),-state.bank*.61)
    turn(bones.Head,.27*hips+.035*breathe+.12*kick,0,0)
    local.copy(face).applyQuaternion(inv)
-   guardWeight=damp(guardWeight,+guard,15,dt)
+   // Keep the sphere up independently of the arm pose.
+   const braced=guard&&!state.plunge&&!state.blink&&!state.nova
+   guardWeight=damp(guardWeight,braced?1-fast:0,15,dt)
    for(const s of sides){
      const {arm,fore,hand,hip,knee,foot,toe,sign}=s
      const step=sign*walk,bend=Math.max(0,sign*cos(state.phase))*stride
@@ -136,15 +138,16 @@ export function doomMotion(bones,root,hero,cut,space){
      point(foot,toe,sign*.12,-.62-.98*float+1.19*fast,-1+.48*flow+1.48*fast)
      const casting=bolt&&sign===lead,release=kick*(sign===lead?1:0)
      s.cast=damp(s.cast,casting||beam&&high?1:0,17,dt)
-     const w=Math.max(s.cast,release,guardWeight*.81)
+     const brace=guardWeight*(1-Math.max(s.cast,release))
+     const w=Math.max(s.cast,release,brace*.81)
      const spread=.22+float*.34+.72*blast+.39*blink
      const trail=.15+flow*.92+fast*.58+step*.65+.13*sin(t*2+sign)
      point(arm,fore,sign*spread,-1+blast+.86*fast,trail)
      point(fore,hand,sign*.23,-.76+.61*blast+.59*fast,-.36+flow*1.45+step*.48)
      if(w>.001){
-       const split=guardWeight*.42
+       const split=brace*.42
        point(arm,fore,local.x+sign*(.23+split),local.y-.29-.57*release,local.z+.31*release,w)
-       point(fore,hand,local.x-sign*split,local.y+.14+.19*release+.7*guardWeight,local.z,w)
+       point(fore,hand,local.x-sign*split,local.y+.14+.19*release+.7*brace,local.z,w)
      }
      turn(hand,-.24*float+.49*w,sign*.26*w,sign*(.26*float-.44*w))
    }

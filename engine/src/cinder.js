@@ -254,7 +254,7 @@ export function createMagic(ctx) {
   let flow=0;
   function updateShield(dt) {
     const open = player.shieldW;
-    bubble.draw(ctx.time,open);
+    bubble.draw(ctx.time,open,Math.max(player.beamW,player.magicW));
     shield.position.copy(player.pos); shield.position.y += 1.2;
     shield.rotation.set(player.pitch * .5, player.yaw, 0, 'YXZ');
     if (open > .3 && player.shield) for (flow += dt * 24; flow > 1; flow--) {
