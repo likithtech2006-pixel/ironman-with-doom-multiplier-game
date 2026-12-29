@@ -1,21 +1,21 @@
 import {points} from './score-rules.js'
-import {wardSeconds} from './ward.js'
+import {CAPITAL_HP} from './altitude36.js'
+import {bossHP,rivalStep} from './doom-rival.js'
+export {bossHP,powers} from './doom-rival.js'
 // Authoritative room simulation. Only the host advances opponents.
 // Coordinates are in the same world space as the single-player city.
 import {Vector3 as V,MathUtils} from 'three'
 const {cos,sin,PI}=Math
-export const bossHP=100*10
 export const stages=['Invasion','Hard','Doom','Endless']
-export const powers=['Ward','Arc beam','Blink','Cinder storm','Rush','Hex nova','Doomfall']
 const formations=[
-  {raider:4,wing:2,archer:4,blade:4,bike:6,fighter:2},
-  {warden:4,wing:4,archer:5,spear:5,bike:8,fighter:4},
+  {raider:4,wing:2,archer:4,blade:4,bike:6,fighter:2,capital:1},
+  {warden:4,wing:4,archer:5,spear:5,bike:8,fighter:4,capital:2},
   {doom:1}
 ]
-const health={raider:45,warden:110,wing:60,archer:35,blade:35,spear:45,bike:80,fighter:155,doom:bossHP}
+const health={raider:45,warden:110,wing:60,archer:35,blade:35,spear:45,bike:80,fighter:155,capital:CAPITAL_HP,doom:bossHP}
 const ground=new Set(['raider','warden','archer','blade','spear'])
-export const radius=kind=>kind==='fighter'?4.7:kind==='bike'?2.1:kind==='doom'?1.45:1.04
-export const elevation=kind=>kind==='fighter'||kind==='bike'?0:1.12
+export const radius=kind=>kind==='capital'?42:kind==='fighter'?4.7:kind==='bike'?2.1:kind==='doom'?1.45:1.04
+export const elevation=kind=>kind==='capital'||kind==='fighter'||kind==='bike'?0:1.12
 const quant=n=>Math.round(n*100)/100
 const pack=v=>v.toArray().map(quant)
 export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
@@ -33,9 +33,14 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
        const p=center.clone().add(new V(sin(angle)*spread,0,cos(angle)*spread))
        p.y=air?Math.max(center.y+6+i*1.8,groundAt(p.x,p.z)+7):groundAt(p.x,p.z)+.05
        if(boss)p.set(center.x,center.y+4,center.z-24)
-       const max=boss?bossHP:Math.round(health[kind]*(level===3?1.3+Math.min(1,wave*.07):level===1?1.3:1))
+       const giant=kind==='capital',side=i===0?1:-1
+       if(giant)p.set(center.x+(i?-62:12),center.y+55+i*18,center.z-103-i*18)
+       const allies=scores.size-1
+       const scale=level===0?1:level===1?1.85:1.85+Math.min(1,wave*.075)
+       const max=boss?bossHP+5500*allies:Math.round(health[kind]*scale*(1+allies*.21))
        units.push({id:++id,kind,p,hp:max,max,angle,air,boss,target:0,yaw:0,mode:'',time:0,flash:0,cycle:0,
-         reload:boss?.3:1.4+index*.15,defend:0,aim:new V(),dodge:0,evadeWait:0})
+         reload:boss?.3:giant?1.9+i*1.6:level===0?1.4+index*.15:.65+index*.078,
+         defend:3.4,ward:0,giant,side,aim:new V(),dodge:0,evadeWait:0})
      }
    }
  }
@@ -51,7 +56,7 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
    for(const h of hits){
      const u=units.find(o=>o.id===h.id)
      const source=players.find(p=>p.slot===h.slot)
-     if(!u||!source||u.hp<=0||u.mode==='Ward'||u.dodge>0||u.p.distanceTo(source.p)>690)continue
+     if(!u||!source||u.hp<=0||u.ward>0||u.dodge>0||u.p.distanceTo(source.p)>690)continue
      const amount=Math.min(h.amount,limits.get(h.slot))
      if(amount<=0)continue
      limits.set(h.slot,limits.get(h.slot)-amount)
@@ -62,92 +67,99 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
        row.score+=points[u.kind]
        kills++;continue
      }
-     if(u.boss&&u.evadeWait<=0){
-       u.dodge=.36;u.evadeWait=2.75
+     if(u.boss&&u.evadeWait<=0&&!['Rush','Doomfall','Blink'].includes(u.mode)){
+       u.dodge=.32;u.evadeWait=u.hp<=u.max*.5?1.18:1.85
        u.angle+=PI*.5
      }
    }
    hits=[];units=units.filter(u=>u.hp>0)
  }
- function strike(u,targets,type,force,reach,center=u.aim){
+ function strike(u,targets,type,force,reach,center=u.aim,beam=false){
    const origin=u.p.clone();origin.y+=elevation(u.kind)
    const victims=[]
+   const line=beam?center.clone().sub(origin):null
    for(const a of targets){
-     if(a.p.distanceTo(center)>reach||blocked(origin,a.p))continue
+     let closest=center
+     if(beam){
+       const along=a.p.clone().sub(origin).dot(line)/Math.max(.01,line.lengthSq())
+       closest=origin.clone().addScaledVector(line,MathUtils.clamp(along,0,1))
+     }
+     if(a.p.distanceToSquared(closest)>reach*reach||blocked(origin,a.p))continue
      victims.push(a.slot)
    }
    events.push([++sequence,type,pack(origin),pack(center),victims,force])
  }
+ function giantStep(u,enemy,targets,dt,hard){
+   // Broadside passes above the squad. Offset the second ship's orbit
+   // and fire times so the two hulls do not overlap on the approach.
+   const a=age*(hard?.24:.17)*u.side+(u.side<0?-.62:.12)
+   const goal=enemy.p.clone().add(new V(sin(a)*104,56+(u.side<0?20:0)+7*sin(a*2),-cos(a)*104))
+   const delta=goal.sub(u.p)
+   u.p.add(delta.clampLength(0,dt*(hard?53:38)))
+   u.yaw=Math.atan2(-u.side*cos(a),-u.side*sin(a))
+   if(!u.mode){
+     u.reload-=dt
+     if(u.reload>0||u.p.distanceTo(enemy.p)>350)return
+     u.mode='Barrage';u.time=hard?1.92:2.44;u.burst=0
+     u.aim.copy(enemy.p).addScaledVector(enemy.velocity,.26)
+   }
+   const count=hard?5:3
+   if(u.burst<count&&u.time<=(count-1-u.burst)*.25+.08){
+     const at=u.aim.clone()
+     if(u.burst){
+       const side=u.burst%2?1:-1
+       at.copy(enemy.p).addScaledVector(enemy.velocity,.25)
+       at.x+=side*(hard?4:5)
+     }
+     strike(u,targets,u.mode,hard?18:12,hard?7:5.75,at)
+     u.burst++
+   }
+   if(u.burst===count){u.mode='';u.reload=hard?3.15:6.6}
+ }
  function step(u,targets,dt){
+   if(u.boss)return rivalStep(u,targets,dt,age,groundAt,blocked,strike)
+   const hard=level!==0
    let enemy=targets.find(p=>p.slot===u.target)
    if(!enemy||!u.mode){
      enemy=targets.reduce((a,b)=>u.p.distanceToSquared(a.p)<u.p.distanceToSquared(b.p)?a:b)
+     if(hard&&u.air)enemy=targets[(u.id+u.cycle)%targets.length]
      u.target=enemy.slot
    }
    const goal=enemy.p
    const dir=goal.clone().sub(u.p),dist=dir.length()
-   // Bring an isolated boss back into range after a pilot fast-travels.
-   if(u.boss&&dist>260){
-     u.p.copy(goal).add(new V(0,7,-24));u.mode='Blink';u.time=.96;u.burst=1
-     u.aim.copy(goal);return
-   }
-   dir.normalize();u.yaw=Math.atan2(-dir.x,-dir.z)
-   u.flash=Math.max(0,u.flash-dt);u.evadeWait=Math.max(0,u.evadeWait-dt)
-   u.dodge=Math.max(0,u.dodge-dt);u.time=Math.max(0,u.time-dt);if(u.time<1e-6)u.time=0
-   if(u.dodge>0){
-     const side=u.cycle%2?1:-1
-     u.p.x+=dir.z*dt*24*side;u.p.z-=dir.x*dt*24*side
-     return
-   }
+   u.yaw=Math.atan2(-dir.x,-dir.z)
+   u.flash=Math.max(0,u.flash-dt)
+   u.time=Math.max(0,u.time-dt)
+   if(u.giant)return giantStep(u,enemy,targets,dt,hard)
    const melee=['blade','spear','raider','warden'].includes(u.kind)
    if(!u.mode){
-     const gap=melee?1.85:u.kind==='fighter'?43:u.boss?13:19
-     const speed=u.boss?43:u.air?17:4.6
-     const delta=goal.clone().sub(u.p)
-     if(!u.air)delta.y=0
-     const travel=MathUtils.clamp(delta.length()-gap,-speed*.45*dt,speed*dt)
-     u.p.addScaledVector(delta.normalize(),travel)
+     const gap=melee?1.85:u.kind==='fighter'?43:19
+     const speed=u.air?(hard?38:19):(hard?8.6:4.6)
+     if(!u.air)dir.y=0
+     const travel=MathUtils.clamp(dir.length()-gap,-speed*.45*dt,speed*dt)
+     u.p.addScaledVector(dir.normalize(),travel)
      if(u.air){
-       u.p.x+=cos(age*.72+u.angle)*dt*4
-       u.p.z+=sin(age*.72+u.angle)*dt*4
+       const drift=hard?10:4
+       u.p.x+=cos(age*.72+u.angle)*dt*drift
+       u.p.z+=sin(age*.72+u.angle)*dt*drift
        u.p.y=Math.max(groundAt(u.p.x,u.p.z)+2,u.p.y)
      }else u.p.y=groundAt(u.p.x,u.p.z)+.05
      u.reload-=dt
-     if(u.reload>0||dist>(melee?3.6:155))return
-     u.aim.copy(goal);u.mode=u.boss?powers[u.cycle++%powers.length]:melee?'Strike':'Bolt'
-     u.time=u.mode==='Ward'?wardSeconds:u.boss?1.05:level===0?.88:.64
-     u.burst=0
+     if(u.reload>0||dist>(melee?3.6:hard?215:155))return
+     u.aim.copy(goal);u.mode=melee?'Strike':'Bolt'
+     u.time=hard?.53:.88
+     u.cycle++
    }
-   if(u.mode==='Doomfall'&&u.time>.36)u.p.y+=dt*17
-   if(u.mode==='Blink'&&u.time<.6&&!u.burst){
-     u.p.copy(goal).add(new V(sin(u.angle)*10,4,cos(u.angle)*10));u.burst=1
-   }
-   if(u.mode==='Rush'||u.mode==='Doomfall'&&u.time<.36){
-     u.p.lerp(u.aim,Math.min(1,dt/Math.max(.01,u.time+dt)))
-   }
-   if(u.mode==='Arc beam'&&u.time<.48&&u.burst<3&&u.time<.46-u.burst*.17){
-     strike(u,targets,u.mode,9,3.1);u.burst++
-   }
-   if(u.mode==='Cinder storm'&&u.burst<3&&u.time<.66-u.burst*.29){
-     const at=u.aim.clone();at.x+=(u.burst-1)*3.25
-     strike(u,targets,u.mode,14,4.2,at);u.burst++
-   }
+   if(hard&&u.time>.19)u.aim.copy(goal).addScaledVector(enemy.velocity,.15)
    if(u.time>0)return
-   switch(u.mode){
-     case 'Ward':case 'Arc beam':case 'Cinder storm':break
-     case 'Hex nova':strike(u,targets,u.mode,27,17,u.p);break
-     case 'Doomfall':strike(u,targets,u.mode,32,11);break
-     case 'Rush':strike(u,targets,u.mode,21,5);break
-     case 'Blink':strike(u,targets,u.mode,12,3.5);break
-     default:strike(u,targets,u.mode,level===0?5:8,melee?3.6:2.7)
-   }
-   u.mode='';u.reload=u.boss?.51:level===0?3.4:2.2
+   strike(u,targets,u.mode,hard?(melee?17:12):5,melee?3.6:hard?3.35:2.7)
+   u.mode='';u.reload=hard?1.28+(u.id%7)*.096:3.4
  }
  function update(roster,dt){
    for(const {slot,name} of roster){
      if(!scores.has(slot))scores.set(slot,{slot,name,score:0,counts:{}})
    }
-   const targets=roster.filter(p=>p.pose&&!p.pose[13]&&!p.pose[14]).map(p=>({slot:p.slot,p:new V().fromArray(p.pose).add(new V(0,1,0))}))
+   const targets=roster.filter(p=>p.pose&&!p.pose[13]&&!p.pose[14]).map(p=>({slot:p.slot,velocity:new V().fromArray(p.pose,6).clampLength(0,110),p:new V().fromArray(p.pose).add(new V(0,1,0))}))
    events=[]
    if(targets.length){
      if(level<0)start(targets[0].p)
@@ -155,12 +167,13 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
      damage(targets,dt)
      // Do not strand a squad behind unreachable ground units. Sustained
      // combat also advances the encounter on a timed reinforcement cycle.
-     if(!units.length||level!==2&&age>=(level?85:60))start(targets[0].p)
+     const clearSky=!units.some(u=>u.giant)
+     if(!units.length||level===0&&age>=60||level===1&&age>=85&&clearSky||level===3&&age>=85)start(targets[0].p)
      for(const u of units)step(u,targets,dt)
    }
    hits=[]
    return {level,kills,wave,scores:Array.from(scores.values(),r=>({...r,counts:{...r.counts}})),events,units:units.map(u=>[u.id,u.kind,...pack(u.p),quant(u.yaw),Math.ceil(u.hp),u.max,
-     u.dodge>0?'Dodge':u.mode,quant(Math.max(0,u.time)),quant(u.flash),u.target])}
+     u.dodge>0?'Dodge':u.mode,quant(Math.max(0,u.time)),quant(u.flash),u.target,quant(u.ward),...pack(u.aim)])}
  }
  return {submit,update}
 }
@@ -168,7 +181,7 @@ export function validBattle(s){
  return s&&Number.isInteger(s.level)&&s.level>=-1&&s.level<=3&&Number.isInteger(s.kills)&&
  Number.isSafeInteger(s.wave)&&s.wave>=0&&Array.isArray(s.scores)&&s.scores.length<=4&&
  s.scores.every(r=>r&&Number.isInteger(r.slot)&&r.slot>=0&&r.slot<4&&typeof r.name==='string'&&r.name.length<=18&&Number.isSafeInteger(r.score)&&r.score>=0)&&
- Array.isArray(s.units)&&s.units.length<=32&&s.units.every(a=>Array.isArray(a)&&a.length===12&&
+ Array.isArray(s.units)&&s.units.length<=32&&s.units.every(a=>Array.isArray(a)&&a.length===16&&
  Number.isInteger(a[0])&&typeof a[1]==='string'&&Object.hasOwn(health,a[1])&&typeof a[8]==='string'&&a[8].length<20&&
  a.every((v,i)=>i===1||i===8||Number.isFinite(v)&&Math.abs(v)<30000))&&
  Array.isArray(s.events)&&s.events.length<=64&&s.events.every(e=>Array.isArray(e)&&e.length===6&&Number.isInteger(e[0])&&

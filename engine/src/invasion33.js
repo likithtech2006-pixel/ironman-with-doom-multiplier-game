@@ -32,7 +32,7 @@ const distanceXZ=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 // Oriented ellipsoids avoid the empty box between the tip of a wing and tail.
 const ribs=[5.3,6.8,7.6,7.5,7.2,6.7,6.4,6,5.6,5.1,4.7,3.8]
 const axes=new Euler(0,0,0,'YXZ'),local=new V(),velocity=new V()
-function makeHull(big){
+export function makeHull(big){
  const lobes=[]
  function lobe(x,y,z){lobes.push({p:new V(),size:new V(x,y,z)})}
  if(big){
@@ -45,7 +45,7 @@ function makeHull(big){
  }
  return {lobes,q:new Quaternion(),reverse:new Quaternion(),radius:big?42:7}
 }
-function alignHull(u){
+export function alignHull(u){
  const {q,reverse,lobes}=u.hull
  q.setFromEuler(axes.set(u.pitch,u.yaw,u.roll))
  reverse.copy(q).invert()
@@ -58,7 +58,7 @@ function alignHull(u){
    lobes[1].p.set(0,0,2.4).applyQuaternion(q).add(u.pos)
  }
 }
-function hullHit(u,o,d,limit,r){
+export function hullHit(u,o,d,limit,r){
  const {q,reverse,lobes,radius}=u.hull
  local.subVectors(u.pos,o)
  const t=d?clamp(local.dot(d),0,limit):0

@@ -398,3 +398,4 @@ body:not([data-mode=home]) #rankButton,body:is(.overview,.inspecting) #rankButto
  .rankHead{font-size:9px}
  #rankButton{width:34px;height:34px}
 }
+.wingTag.capitalTag{border-color:#ff65ad;background:#220f24df;color:#ffe1f4;max-width:48vw;letter-spacing:.05em}

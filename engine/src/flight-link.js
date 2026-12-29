@@ -39,7 +39,7 @@ export function flightLink({Peer,code,name,host,pose,receive,disconnected,team,w
   name=pilotName(name);code=normalizeCode(code)
   if(host)team=pilotName(team)
   let finished=false
-  const address='ironflight-v3-'+code
+  const address='ironflight-v4-'+code
   const peer=new Peer(host?address:'pilot-'+crypto.randomUUID(),{secure:true,debug:0})
   const fight=host?privatePatrol(world):null
   let last=performance.now()
