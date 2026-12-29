@@ -18,7 +18,11 @@ export const radius=kind=>kind==='capital'?42:kind==='fighter'?4.7:kind==='bike'
 export const elevation=kind=>kind==='capital'||kind==='fighter'||kind==='bike'?0:1.12
 const quant=n=>Math.round(n*100)/100
 const pack=v=>v.toArray().map(quant)
-export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
+export function privatePatrol({groundAt=()=>0,blocked=()=>false,solo=false}={}){
+ // Bind difficulty to the selected mode. A squad with one surviving pilot
+ // still plays by the multiplayer rules.
+ const soloScale=solo ? .9 : 1
+ const extraWarning=solo ? .15 : 0
  let id=0,level=-1,age=0,sequence=0,units=[],kills=0,hits=[],events=[]
  const limits=new Map(),scores=new Map()
  let wave=0
@@ -37,7 +41,8 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
        if(giant)p.set(center.x+(i?-62:12),center.y+55+i*18,center.z-103-i*18)
        const allies=scores.size-1
        const scale=level===0?1:level===1?1.85:1.85+Math.min(1,wave*.075)
-       const max=boss?bossHP+5500*allies:Math.round(health[kind]*scale*(1+allies*.21))
+       const baseHP=boss?bossHP+5500*allies:health[kind]*scale*(1+allies*.21)
+       const max=Math.round(baseHP*(boss||giant?soloScale:1))
        units.push({id:++id,kind,p,hp:max,max,angle,air,boss,target:0,yaw:0,mode:'',time:0,flash:0,cycle:0,
          reload:boss?.3:giant?1.9+i*1.6:level===0?1.4+index*.15:.65+index*.078,
          defend:3.4,ward:0,giant,side,aim:new V(),dodge:0,evadeWait:0})
@@ -87,7 +92,7 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
      if(a.p.distanceToSquared(closest)>reach*reach||blocked(origin,a.p))continue
      victims.push(a.slot)
    }
-   events.push([++sequence,type,pack(origin),pack(center),victims,force])
+   events.push([++sequence,type,pack(origin),pack(center),victims,Math.round(force*soloScale)])
  }
  function giantStep(u,enemy,targets,dt,hard){
    // Broadside passes above the squad. Offset the second ship's orbit
@@ -147,10 +152,10 @@ export function privatePatrol({groundAt=()=>0,blocked=()=>false}={}){
      u.reload-=dt
      if(u.reload>0||dist>(melee?3.6:hard?215:155))return
      u.aim.copy(goal);u.mode=melee?'Strike':'Bolt'
-     u.time=hard?.53:.88
+     u.time=(hard?.53:.88)+extraWarning
      u.cycle++
    }
-   if(hard&&u.time>.19)u.aim.copy(goal).addScaledVector(enemy.velocity,.15)
+   if(hard&&u.time>.19+extraWarning)u.aim.copy(goal).addScaledVector(enemy.velocity,.15)
    if(u.time>0)return
    strike(u,targets,u.mode,hard?(melee?17:12):5,melee?3.6:hard?3.35:2.7)
    u.mode='';u.reload=hard?1.28+(u.id%7)*.096:3.4

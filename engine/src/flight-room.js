@@ -124,7 +124,7 @@ export function flightRoom({scene,camera,pos,pose,launch,home,notify,makeDoom,wo
   by('groupFlight').onclick=()=>page('create')
   by('joinFlight').onclick=()=>page('join')
   by('soloFlight').onclick=()=>{
-    host=true;solo=privatePatrol(world)
+    host=true;solo=privatePatrol({...world,solo:true})
     marker.textContent='Single player'
     latest=solo.update([{slot:0,name:'Pilot',pose:null}],0)
     begin()
